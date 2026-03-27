@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethical Fashion Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fffaf0;
+            min-height: 100vh;
+        }
+        .pastel-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border-bottom: 6px solid rgba(0,0,0,0.05);
+        }
+        .pastel-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+        .fancy-title {
+            background: linear-gradient(to right, #ffb7b2, #ffdac1, #e2f0cb, #b5ead7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .blob {
+            position: absolute;
+            z-index: -1;
+            filter: blur(50px);
+            opacity: 0.4;
+        }
+        @keyframes modalShow {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalShow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <!-- Background Decoration -->
+    <div class="blob bg-pink-200 w-64 h-64 top-0 left-0 rounded-full"></div>
+    <div class="blob bg-blue-200 w-80 h-80 bottom-20 right-0 rounded-full"></div>
+    <div class="blob bg-yellow-100 w-72 h-72 top-1/2 left-1/4 rounded-full"></div>
+
+    <div class="max-w-5xl mx-auto relative">
+        <!-- Header -->
+        <header class="text-center mb-16">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 fancy-title">
+                Ethical Fashion Explorer
+            </h1>
+            <p class="text-gray-400 text-xl font-medium">
+                Let's learn about the world behind your clothes! ✨
+            </p>
+        </header>
+
+        <!-- Category Menu -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+            <button onclick="filterCategory('Worker Rights')" class="group p-8 rounded-[40px] bg-blue-50 border-4 border-blue-100 hover:bg-blue-100 transition-all flex flex-col items-center shadow-sm">
+                <div class="text-5xl mb-3 transform group-hover:scale-125 transition-transform duration-300">👷</div>
+                <span class="font-bold text-blue-600 text-lg">People</span>
+            </button>
+            <button onclick="filterCategory('Animal Rights')" class="group p-8 rounded-[40px] bg-pink-50 border-4 border-pink-100 hover:bg-pink-100 transition-all flex flex-col items-center shadow-sm">
+                <div class="text-5xl mb-3 transform group-hover:scale-125 transition-transform duration-300">🐰</div>
+                <span class="font-bold text-pink-600 text-lg">Animals</span>
+            </button>
+            <button onclick="filterCategory('Environment')" class="group p-8 rounded-[40px] bg-green-50 border-4 border-green-100 hover:bg-green-100 transition-all flex flex-col items-center shadow-sm">
+                <div class="text-5xl mb-3 transform group-hover:scale-125 transition-transform duration-300">🌍</div>
+                <span class="font-bold text-green-600 text-lg">Nature</span>
+            </button>
+            <button onclick="filterCategory('Discrimination')" class="group p-8 rounded-[40px] bg-purple-50 border-4 border-purple-100 hover:bg-purple-100 transition-all flex flex-col items-center shadow-sm">
+                <div class="text-5xl mb-3 transform group-hover:scale-125 transition-transform duration-300">🤝</div>
+                <span class="font-bold text-purple-600 text-lg">Fairness</span>
+            </button>
+        </div>
+
+        <!-- Brand Grid -->
+        <div id="brand-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-8">
+            <!-- Dynamic Content -->
+        </div>
+
+        <div id="start-msg" class="text-center py-24">
+            <div class="text-6xl mb-4 opacity-50">👆</div>
+            <p class="text-gray-400 text-2xl font-bold italic">Click a category to start your mission!</p>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/20 backdrop-blur-md hidden items-center justify-center p-6 z-50">
+        <div class="bg-white border-8 border-white rounded-[50px] max-w-lg w-full p-10 modal-animate shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute -top-4 -right-4 bg-white text-gray-400 hover:text-pink-400 w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-3xl font-bold transition-colors">&times;</button>
+            
+            <div id="modal-content">
+                <div id="modal-tag" class="inline-block px-5 py-2 rounded-full text-sm font-bold uppercase mb-6 shadow-sm"></div>
+                
+                <div class="mb-8 border-b-2 border-gray-50 pb-4">
+                    <h2 id="modal-brand" class="text-4xl font-bold text-gray-800"></h2>
+                </div>
+                
+                <div class="space-y-10">
+                    <div class="relative pl-16">
+                        <div class="absolute left-0 top-0 text-5xl" id="problem-icon">❓</div>
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2">What is the problem?</h3>
+                        <p id="modal-problem" class="text-2xl text-gray-800 font-bold leading-tight"></p>
+                    </div>
+                    
+                    <div class="bg-orange-50 p-8 rounded-[40px] relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 text-7xl opacity-10 rotate-12">💡</div>
+                        <h3 class="text-xs font-bold text-orange-300 uppercase tracking-[0.2em] mb-2">Why is it bad? (Reason)</h3>
+                        <p id="modal-reason" class="text-gray-600 text-lg font-medium leading-relaxed relative z-10"></p>
+                    </div>
+                </div>
+
+                <button onclick="closeModal()" class="w-full mt-12 bg-gradient-to-r from-yellow-300 to-yellow-400 hover:from-yellow-400 hover:to-yellow-500 text-white font-bold py-5 rounded-[25px] shadow-xl hover:shadow-yellow-200/50 transition-all active:scale-95 text-xl tracking-wide">
+                    I understood! 🌈
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categoryIcons = {
+            "Worker Rights": "👷",
+            "Animal Rights": "🐰",
+            "Environment": "🌍",
+            "Discrimination": "🤝"
+        };
+
+        // パステルカラーのバリエーション
+        const pastelColors = [
+            "text-pink-500", "text-rose-500", "text-orange-500", "text-amber-600",
+            "text-yellow-600", "text-lime-600", "text-green-600", "text-emerald-600",
+            "text-teal-600", "text-cyan-600", "text-sky-600", "text-blue-600",
+            "text-indigo-600", "text-violet-600", "text-purple-600", "text-fuchsia-600"
+        ];
+
+        const fashionData = [
+            { company: "H&M", category: "Worker Rights", problem: "Worker Rights", reason: "A big factory building collapsed in 2013." },
+            { company: "GAP", category: "Worker Rights", problem: "Worker Rights", reason: "People worked too long in dangerous factories." },
+            { company: "SHEIN", category: "Worker Rights", problem: "Worker Rights", reason: "Workers work very long hours for very little money." },
+            { company: "Adidas", category: "Worker Rights", problem: "Worker Rights", reason: "Some factory workers did not get their money (salary)." },
+            { company: "Nike", category: "Worker Rights", problem: "Worker Rights", reason: "Children were making soccer balls in bad conditions." },
+            { company: "New Balance", category: "Worker Rights", problem: "Worker Rights", reason: "It was hard to see 'who' made their shoes and 'where'." },
+            { company: "Patagonia", category: "Worker Rights", problem: "Worker Rights", reason: "They found 'forced labor' in their materials. (They fixed it now!)" },
+            { company: "Levi's", category: "Worker Rights", problem: "Worker Rights", reason: "Making jeans hurt workers' lungs." },
+            { company: "Shimamura", category: "Worker Rights", problem: "Worker Rights", reason: "It is hard to see 'where' and 'how' their clothes are made." },
+            { company: "Chanel", category: "Animal Rights", problem: "Animal Rights", reason: "They used skins of rare animals like snakes and lizards." },
+            { company: "Gucci", category: "Animal Rights", problem: "Animal Rights", reason: "They used real animal fur for a long time. (Now they stopped.)" },
+            { company: "Hermès", category: "Animal Rights", problem: "Animal Rights", reason: "They used crocodile skins. People worried about the animals." },
+            { company: "The North Face", category: "Animal Rights", problem: "Animal Rights", reason: "They used bird feathers (down) in a way that hurt birds." },
+            { company: "ZARA", category: "Environment", problem: "Environment", reason: "They make too many clothes, and many become 'trash'." },
+            { company: "Forever 21", category: "Environment", problem: "Environment", reason: "Their clothes were 'cheap' but became trash very quickly." },
+            { company: "Primark", category: "Environment", problem: "Environment", reason: "Making too many cheap clothes is bad for the Earth." },
+            { company: "ASOS", category: "Environment", problem: "Environment", reason: "Sending and returning many clothes creates a lot of CO2." },
+            { company: "Adidas (Env)", companyDisp: "Adidas", category: "Environment", problem: "Environment", reason: "They used much plastic, but now they use ocean trash to make shoes." },
+            { company: "Nike (Env)", companyDisp: "Nike", category: "Environment", problem: "Environment", reason: "Now they use 'trash' to make new materials and shoes." },
+            { company: "PUMA", category: "Environment", problem: "Environment", reason: "They used dangerous chemicals that polluted the water." },
+            { company: "Burberry", category: "Environment", problem: "Environment", reason: "They burned unsold clothes to keep the brand 'special'." },
+            { company: "Prada", category: "Environment", problem: "Environment", reason: "They used a lot of nylon made from oil." },
+            { company: "Ralph Lauren", category: "Environment", problem: "Environment", reason: "They cut down many trees to make materials like 'rayon'." },
+            { company: "Louis Vuitton", category: "Environment", problem: "Environment", reason: "Making leather bags uses a lot of energy and chemicals." },
+            { company: "Patagonia (Env)", companyDisp: "Patagonia", category: "Environment", problem: "Environment", reason: "Now they help 'organic' farms to save the Earth's soil." },
+            { company: "Timberland", category: "Environment", problem: "Environment", reason: "They used much leather, but now they plant many trees for the Earth." },
+            { company: "Levi's (Env)", companyDisp: "Levi's", category: "Environment", problem: "Environment", reason: "Making jeans used too much water." },
+            { company: "MUJI", category: "Environment", problem: "Environment", reason: "People worried about where their cotton came from." },
+            { company: "Converse", category: "Environment", problem: "Environment", reason: "Making shoes used many materials and created much 'trash'." },
+            { company: "Allbirds", category: "Environment", problem: "Environment", reason: "They show 'CO2 numbers' on shoes to reduce bad gas for the planet." },
+            { company: "Victoria's Secret", category: "Discrimination", problem: "Discrimination", reason: "They only showed one type of 'beauty' for a long time." },
+            { company: "Abercrombie & Fitch", category: "Discrimination", problem: "Discrimination", reason: "They were not fair to people of different races or looks." },
+            { company: "Lululemon", category: "Discrimination", problem: "Discrimination", reason: "The founder said something mean about some customers." }
+        ];
+
+        const grid = document.getElementById('brand-grid');
+        const startMsg = document.getElementById('start-msg');
+        const modal = document.getElementById('modal');
+
+        function filterCategory(cat) {
+            startMsg.classList.add('hidden');
+            grid.innerHTML = '';
+            
+            const filtered = fashionData.filter(d => d.category === cat);
+            
+            filtered.forEach((item, index) => {
+                const name = item.companyDisp || item.company;
+                const card = document.createElement('div');
+                card.className = 'pastel-card bg-white p-12 rounded-[45px] flex flex-col items-center justify-center text-center shadow-sm';
+                
+                // インデックスに基づいて色を選択し、すべての企業のテキスト色を異なるものにする
+                const colorClass = pastelColors[index % pastelColors.length];
+                
+                card.innerHTML = `
+                    <span class="text-2xl font-bold ${colorClass} leading-tight">${name}</span>
+                `;
+                card.onclick = () => openModal(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(item) {
+            const name = item.companyDisp || item.company;
+            document.getElementById('modal-brand').innerText = name;
+            document.getElementById('modal-problem').innerText = item.problem;
+            document.getElementById('modal-reason').innerText = item.reason;
+            document.getElementById('problem-icon').innerText = categoryIcons[item.category];
+            
+            const tag = document.getElementById('modal-tag');
+            tag.innerText = item.category.replace(' Rights', '');
+            
+            let tagColor = "bg-gray-100 text-gray-500";
+            if (item.category === 'Worker Rights') tagColor = "bg-blue-100 text-blue-600";
+            if (item.category === 'Animal Rights') tagColor = "bg-pink-100 text-pink-600";
+            if (item.category === 'Environment') tagColor = "bg-green-100 text-green-600";
+            if (item.category === 'Discrimination') tagColor = "bg-purple-100 text-purple-600";
+            tag.className = `inline-block px-5 py-2 rounded-full text-sm font-bold uppercase mb-6 shadow-sm ${tagColor}`;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        window.onclick = (e) => { if (e.target == modal) closeModal(); }
+    </script>
+</body>
+</html>
